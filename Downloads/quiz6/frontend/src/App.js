@@ -1,6 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Container } from 'react-bootstrap';
+import { PayPalScriptProvider } from "@paypal/react-paypal-js"; // 1. Import the Provider
+
 import HomeScreen from './screens/HomeScreen';
 import DetailScreen from './screens/DetailScreen';
 import Login from './screens/Login';
@@ -10,12 +12,20 @@ import UserScreen from './screens/UserScreen';
 import Dashboard from './screens/Dashboard';
 import Profile from './screens/Profile';
 import Header from './components/Header';
-import Chatbot from './components/Chatbot';
+import Chatbot from './components/Chatbox.jsx';
 
 function App() {
+
+  const initialOptions = {
+    "client-id": "AQEseMijEHuf2DIV4-uNU2wzznuRr1mD8GN149PtWGx1ekoCjKtP894HBE_Cc8O9e7YOlelQGusQE2uo",
+    currency: "PHP",
+    intent: "capture",
+  };
+
   return (
-    <Router>
-      <Header />
+    <PayPalScriptProvider options={initialOptions}> {/* 3. Wrap the App */}
+      <Router>
+        <Header />
         <main className="py-3">
           <Container>
             <Routes>
@@ -32,6 +42,7 @@ function App() {
         </main>
         <Chatbot />
       </Router>
+    </PayPalScriptProvider>
   );
 }
 

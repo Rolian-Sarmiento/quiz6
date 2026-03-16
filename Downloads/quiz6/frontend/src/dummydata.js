@@ -6,7 +6,7 @@ export const dummyServices = [
         rating: 4.8,
         price: 150.00,
         duration_of_service: '4-6 Hours',
-        sample_image: '/images/vacuum.jpg', 
+        sample_image: 'images/vacuum.png', 
         name_of_the_expert: 'Rolian Sarmiento',
         seller_email: 'johndoe.seller@example.com' 
     },
@@ -17,7 +17,7 @@ export const dummyServices = [
         rating: 4.9,
         price: 250.00,
         duration_of_service: '6-8 Hours',
-        sample_image: '/images/move-in.jpg',
+        sample_image: 'images/move-in.png',
         name_of_the_expert: 'Jane Smith',
         seller_email: 'janesmith.seller@example.com'
     },
@@ -28,7 +28,7 @@ export const dummyServices = [
         rating: 4.7,
         price: 120.00,
         duration_of_service: '3 Hours',
-        sample_image: '/images/kitchen.jpg',
+        sample_image: 'images/kitchen.png',
         name_of_the_expert: 'Michael Chang',
         seller_email: 'mchang.seller@example.com'
     },
@@ -39,7 +39,7 @@ export const dummyServices = [
         rating: 4.6,
         price: 95.00,
         duration_of_service: '2-3 Hours',
-        sample_image: '/images/carpet.jpg',
+        sample_image: 'images/carpet.png',
         name_of_the_expert: 'Sarah Jenkins',
         seller_email: 'sjenkins.seller@example.com'
     },

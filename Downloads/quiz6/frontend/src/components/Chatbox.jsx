@@ -13,32 +13,48 @@ const Chatbot = () => {
     const toggleChat = () => setIsOpen(!isOpen);
 
     const sendMessage = async (e) => {
-        e.preventDefault();
-        if (!input.trim()) return;
+    e.preventDefault();
+    if (!input.trim()) return;
 
-        const userMessage = { sender: 'user', text: input };
-        setMessages((prev) => [...prev, userMessage]);
-        setInput('');
-        setLoading(true);
+    const userMessage = { sender: 'user', text: input };
+    setMessages((prev) => [...prev, userMessage]);
+    
+    const messageToSend = input; 
+    
+    setInput('');
+    setLoading(true);
 
-        try {
-            const { data } = await axios.post('/api/v1/chat/ask/', { question: userMessage.text });
-            
-            const aiMessage = { sender: 'ai', text: data.answer || "I received a response, but couldn't parse it." };
-            setMessages((prev) => [...prev, aiMessage]);
-        } catch (error) {
-            setMessages((prev) => [...prev, { sender: 'ai', text: 'Sorry, I am having trouble connecting to the server right now.' }]);
-        } finally {
-            setLoading(false);
-        }
-    };
+    try {
+        const { data } = await axios.post('http://localhost:8000/api/v1/chat/ask/', { 
+        message: messageToSend
+        }, {
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        const aiMessage = { 
+            sender: 'ai', 
+            text: data.reply 
+        };
+        setMessages((prev) => [...prev, aiMessage]);
+    } catch (error) {
+        console.error("Full Error Object:", error.response);
+        setMessages((prev) => [...prev, { 
+            sender: 'ai', 
+            text: 'I can see the server, but it gave me an error. Check the terminal!' 
+        }]);
+    } finally {
+        setLoading(false);
+    }
+};
 
     return (
         <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 1000 }}>
             {isOpen ? (
                 <Card style={{ width: '300px', height: '400px', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 8px rgba(0,0,0,0.2)' }}>
                     <Card.Header className="bg-primary text-white d-flex justify-content-between align-items-center">
-                        <strong>Chatbot</strong>
+                        <strong>ProClean AI</strong>
                         <Button variant="close" size="sm" onClick={toggleChat} style={{ filter: 'invert(1)' }}></Button>
                     </Card.Header>
                     
@@ -50,7 +66,8 @@ const Chatbot = () => {
                                     padding: '8px 12px',
                                     borderRadius: '15px',
                                     backgroundColor: msg.sender === 'user' ? '#007bff' : '#e9ecef',
-                                    color: msg.sender === 'user' ? 'white' : 'black'
+                                    color: msg.sender === 'user' ? 'white' : 'black',
+                                    fontSize: '0.9rem'
                                 }}>
                                     {msg.text}
                                 </div>

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Row, Col, Image, ListGroup, Card, Alert, Button } from 'react-bootstrap'; 
-// We leave the import here so it doesn't break, even if we don't render it right now
-import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js'; 
+import { PayPalButtons } from '@paypal/react-paypal-js'; // Only import the Buttons
 import { dummyServices } from '../dummydata';
 
 const DetailScreen = () => {
@@ -20,9 +19,8 @@ const DetailScreen = () => {
                         value: service.price.toString(),
                     },
                     description: service.service_name, 
-                    payee: {
-                        email_address: service.seller_email
-                    }
+                    // Note: In Sandbox, "payee" email must be a valid Sandbox Business email 
+                    // or just remove it to pay the default account linked to your Client ID
                 },
             ],
         });
@@ -33,6 +31,9 @@ const DetailScreen = () => {
             console.log('Transaction completed by', details.payer.name.given_name);
             console.log('Transaction ID:', details.id);
             setPaymentSuccess(true);
+            
+            // NEXT STEP: Call your Django backend here to save the order
+            // axios.post('/api/v1/orders/create/', { orderID: details.id, serviceID: id })
         });
     };
 
@@ -86,29 +87,23 @@ const DetailScreen = () => {
                                 </Row>
                             </ListGroup.Item>
                             
-                            {/* --- PAYPAL BYPASS IMPLEMENTED HERE --- */}
-                            <ListGroup.Item className="d-flex justify-content-center pt-3">
-                                {/* Temporarily disabled the broken PayPal package 
-                                <PayPalScriptProvider 
-                                    options={{ 
-                                        "client-id": "YOUR_PLATFORM_CLIENT_ID", 
-                                        currency: "USD" 
-                                    }}
-                                >
+                            <ListGroup.Item className="pt-3">
+                                {/* If payment isn't successful yet, show the buttons */}
+                                {!paymentSuccess ? (
                                     <PayPalButtons 
-                                        style={{ layout: "vertical", width: "100%" }}
+                                        style={{ layout: "vertical" }}
                                         createOrder={createOrderHandler}
                                         onApprove={onApproveHandler}
+                                        onError={(err) => {
+                                            console.error("PayPal Error:", err);
+                                        }}
                                     />
-                                </PayPalScriptProvider>
-                                */}
-                                
-                                {/* Dummy button so you can see your UI */}
-                                <Button variant="success" className="w-100 rounded-0" disabled>
-                                    Pay with PayPal (Disabled for Test)
-                                </Button>
+                                ) : (
+                                    <Button variant="success" className="w-100" disabled>
+                                        Booked Successfully
+                                    </Button>
+                                )}
                             </ListGroup.Item>
-                            {/* --- END BYPASS --- */}
                             
                         </ListGroup>
                     </Card>
